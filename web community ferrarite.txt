@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alessandro Ferrari | Bold Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;700&family=Rock+Salt&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-red: #D20000;
+            --color-black: #0a0a0a;
+            --color-white: #ffffff;
+            --color-offwhite: #f4f4f4;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-offwhite);
+            color: var(--color-black);
+            overflow-x: hidden;
+            transition: background-color 0.3s;
+        }
+
+        /* --- RESPONSIVE & MOBILE VIEW LOGIC --- */
+        
+        /* Desktop Simulation View (When toggled via button) */
+        body.mobile-view {
+            background-color: #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Prevent body scroll in simulation mode */
+        }
+
+        body.mobile-view #device-wrapper {
+            width: 375px; /* Typical mobile width */
+            height: 812px; /* Typical mobile height */
+            background-color: var(--color-offwhite);
+            border: 14px solid #111;
+            border-radius: 36px;
+            overflow-y: scroll; /* Allow scrolling inside the phone frame */
+            overflow-x: hidden;
+            position: relative;
+            box-shadow: 0 0 0 2px #333, 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        /* Hide scrollbar for cleaner mobile simulation */
+        body.mobile-view #device-wrapper::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        /* Fix fixed elements inside mobile wrapper */
+        body.mobile-view .fixed-nav {
+            position: absolute; /* Changed from fixed to absolute for simulation */
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+        
+        body.mobile-view #menu-overlay {
+            position: absolute;
+        }
+
+        /* Standard Desktop/Native Mobile View (Default) */
+        body:not(.mobile-view) #device-wrapper {
+            width: 100%;
+            height: auto;
+            border: none;
+            border-radius: 0;
+            overflow: visible;
+            box-shadow: none;
+        }
+
+        body:not(.mobile-view) .fixed-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        /* --- TYPOGRAPHY & BASICS --- */
+        .font-bold-title {
+            font-family: 'Anton', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .font-script {
+            font-family: 'Rock Salt', cursive;
+            color: var(--color-red);
+        }
+
+        /* --- CUSTOM CURSOR (Desktop Only) --- */
+        @media (min-width: 768px) {
+            body:not(.mobile-view) {
+                cursor: none;
+            }
+        }
+        
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot { width: 10px; height: 10px; background-color: var(--color-red); }
+        .cursor-outline {
+            width: 50px; height: 50px;
+            border: 2px solid var(--color-black);
+            transition: width 0.15s, height 0.15s, background-color 0.15s;
+        }
+        body.hovering .cursor-outline {
+            width: 80px; height: 80px;
+            background-color: rgba(210, 0, 0, 0.1);
+            border-color: var(--color-red);
+            mix-blend-mode: multiply;
+        }
+
+        /* Hide cursor elements in mobile view simulation */
+        body.mobile-view .cursor-dot, 
+        body.mobile-view .cursor-outline {
+            display: none !important;
+        }
+
+        /* --- EFFECTS --- */
+        .text-stroke {
+            -webkit-text-stroke: 1px var(--color-black);
+            color: transparent;
+        }
+        .text-stroke-white {
+            -webkit-text-stroke: 1px var(--color-white);
+            color: transparent;
+        }
+
+        .bg-noise {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+        }
+
+        .sticker {
+            transform: rotate(-1deg);
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.15);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .sticker:hover {
+            transform: rotate(0deg) scale(1.02);
+            box-shadow: 10px 10px 0px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        /* Marquee */
+        .marquee-container { overflow: hidden; white-space: nowrap; }
+        .marquee-content { display: inline-block; animation: marquee 25s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* Loader */
+        #loader { position: fixed; inset: 0; background: var(--color-black); z-index: 10000; display: flex; justify-content: center; align-items: center; }
+        
+        /* Construction Tape Effect */
+        .tape {
+            background: repeating-linear-gradient(
+                45deg,
+                #D20000,
+                #D20000 10px,
+                #0a0a0a 10px,
+                #0a0a0a 20px
+            );
+        }
+
+        /* EXPLOSION PARTICLES */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 9999;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(3px 3px 0px rgba(0,0,0,0.3));
+        }
+
+        /* VOLUME SLIDER STYLING */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100px;
+            height: 4px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 2px;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #000000;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.5);
+            background: #D20000;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .font-bold-title { letter-spacing: 0.02em; }
+            input[type=range] { width: 80px; }
+        }
+    </style>
+</head>
+<body class="antialiased bg-noise selection:bg-red-600 selection:text-white">
+
+    <!-- AUDIO ELEMENTS -->
+    <audio id="audio-home" loop>
+        <source src="great_pretender_ost.mp3.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="audio-video" loop>
+        <source src="Cowboy_Bebop_OST_1_Tank!.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="audio-travel" loop>
+        <source src="Cowboy_Bebop_OST_1_Bad_Dog_No_Biscuits.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- CURSOR ELEMENTS -->
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <!-- LOADER -->
+    <div id="loader">
+        <h1 class="font-bold-title text-6xl text-white animate-pulse">
+            LOADING <span class="text-red-600">.</span>
+        </h1>
+    </div>
+
+    <!-- DEVICE WRAPPER (Used for mobile simulation) -->
+    <div id="device-wrapper">
+
+        <!-- NAVIGATION BAR -->
+        <nav class="fixed-nav z-50 px-4 md:px-6 py-4 md:py-6 mix-blend-difference text-white">
+            <div class="flex justify-between items-center max-w-[1800px] mx-auto">
+                <!-- Logo Home Link -->
+                <div class="flex flex-col leading-none cursor-pointer group hover-target" onclick="navigate('home')">
+                    <span class="font-bold-title text-2xl md:text-3xl tracking-tighter group-hover:text-red-500 transition-colors">A. FERRARI</span>
+                    <span class="text-[8px] md:text-[10px] tracking-widest uppercase opacity-70">Sales Design Mgmt</span>
+                </div>
+
+                <div class="flex items-center gap-3 md:gap-6">
+                    <!-- Device Toggle (Desktop Only) -->
+                    <button onclick="toggleDeviceView()" class="hidden md:flex bg-white/80 p-2 rounded-full backdrop-blur-sm border border-black shadow-[2px_2px_0px_0px_#000] hover:bg-black hover:text-white transition-colors hover-target" title="Toggle Mobile/Desktop View">
+                        <i data-lucide="smartphone" id="device-icon" class="w-5 h-5 text-black"></i>
+                    </button>
+
+                    <!-- Volume Control -->
+                    <div class="flex items-center gap-2 md:gap-3 bg-white/80 px-3 md:px-4 py-2 rounded-full backdrop-blur-sm border border-black shadow-[2px_2px_0px_0px_#000]">
+                        <i data-lucide="volume-2" id="volume-icon-display" class="w-4 h-4 md:w-5 md:h-5 text-black"></i>
+                        <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.3" class="hover-target">
+                    </div>
+
+                    <!-- Menu Trigger -->
+                    <button onclick="toggleMenu()" class="font-bold-title text-lg md:text-xl hover:text-red-500 transition-colors tracking-widest flex items-center gap-1 md:gap-2 hover-target">
+                        MENU <i data-lucide="align-right" class="w-6 h-6 md:w-8 md:h-8"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- MENU OVERLAY -->
+        <div id="menu-overlay" class="fixed inset-0 bg-black z-40 transform translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] flex items-center justify-center overflow-hidden">
+            <button onclick="toggleMenu()" class="absolute top-6 right-6 text-white hover:text-red-600 transition-colors hover-target z-50">
+                <i data-lucide="x" class="w-10 h-10 md:w-12 md:h-12"></i>
+            </button>
+            
+            <!-- Menu Links -->
+            <div class="flex flex-col items-center space-y-2 md:space-y-2 relative z-10 overflow-y-auto max-h-screen py-20 w-full px-4">
+                <a onclick="navTo('home')" class="font-bold-title text-3xl md:text-6xl text-transparent text-stroke-white hover:text-white hover:text-stroke hover:text-red-600 cursor-pointer transition-all hover-target">HOME</a>
+                <a onclick="navTo('video')" class="font-bold-title text-3xl md:text-6xl text-transparent text-stroke-white hover:text-white hover:text-stroke hover:text-red-600 cursor-pointer transition-all hover-target">VIDEO INTRO</a>
+                <a onclick="navTo('travel')" class="font-bold-title text-3xl md:text-6xl text-transparent text-stroke-white hover:text-white hover:text-stroke hover:text-red-600 cursor-pointer transition-all hover-target">BIO & TRAVELS</a>
+                <a onclick="navTo('magazines')" class="font-bold-title text-3xl md:text-6xl text-transparent text-stroke-white hover:text-white hover:text-stroke hover:text-red-600 cursor-pointer transition-all hover-target">RIVISTE VIAGGIO</a>
+                <a onclick="navTo('projects')" class="font-bold-title text-3xl md:text-6xl text-transparent text-stroke-white hover:text-white hover:text-stroke hover:text-red-600 cursor-pointer transition-all hover-target">PROGETTI</a>
+                <a onclick="navTo('sales')" class="font-bold-title text-3xl md:text-6xl text-transparent text-stroke-white hover:text-white hover:text-stroke hover:text-red-600 cursor-pointer transition-all hover-target">SALES & LAVAZZA</a>
+                <a onclick="navTo('design')" class="font-bold-title text-3xl md:text-6xl text-transparent text-stroke-white hover:text-white hover:text-stroke hover:text-red-600 cursor-pointer transition-all hover-target">DESIGN & MEDIA</a>
+                <a onclick="navTo('construction')" class="font-bold-title text-3xl md:text-6xl text-transparent text-stroke-white hover:text-white hover:text-stroke hover:text-red-600 cursor-pointer transition-all hover-target">CANTIERI & LOGISTICA</a>
+                <a onclick="navTo('download')" class="font-bold-title text-3xl md:text-6xl text-transparent text-stroke-white hover:text-white hover:text-stroke hover:text-red-600 cursor-pointer transition-all hover-target">CONTATTI & PDF</a>
+            </div>
+            
+            <!-- Background Text Decoration -->
+            <div class="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none">
+                <h1 class="font-bold-title text-[20vw] text-stroke-white whitespace-nowrap -rotate-12">FERRARI</h1>
+            </div>
+        </div>
+
+        <!-- MAIN APP CONTAINER -->
+        <main id="app" class="min-h-screen pt-24 pb-10 px-4 md:px-8 max-w-[1600px] mx-auto relative">
+            <!-- Content will be injected here -->
+        </main>
+
+        <!-- GALLERY MODAL -->
+        <div id="gallery-modal" class="fixed inset-0 bg-white z-[60] hidden flex flex-col p-6 animate-fade-in absolute h-full w-full overflow-hidden">
+            <div class="flex justify-between items-center mb-8">
+                <h2 id="gallery-title" class="font-bold-title text-3xl md:text-6xl text-black">GALLERY TITLE</h2>
+                <button onclick="closeGallery()" class="text-black hover:text-red-600 transition-colors hover-target">
+                    <i data-lucide="x" class="w-10 h-10 md:w-12 md:h-12"></i>
+                </button>
+            </div>
+            <div class="flex-1 border-4 border-black border-dashed flex items-center justify-center bg-gray-50">
+                <div class="text-center px-4">
+                    <i data-lucide="image-plus" class="w-12 h-12 md:w-16 md:h-16 mx-auto text-gray-400 mb-4"></i>
+                    <p class="font-bold-title text-lg md:text-xl text-gray-500">GALLERY COMING SOON</p>
+                    <p class="text-sm text-gray-400 mt-2">Inserisci qui le tue foto di <span id="gallery-location">LOCATION</span></p>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- End Device Wrapper -->
+
+    <!-- TEMPLATES -->
+
+    <!-- 1. HOME -->
+    <template id="tpl-home">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 min-h-[80vh]">
+            
+            <!-- Header Block -->
+            <div class="lg:col-span-8 flex flex-col justify-center relative z-10 animate-slide-up order-2 lg:order-1">
+                <div class="relative">
+                    <span class="font-script text-xl md:text-4xl absolute -top-8 md:-top-10 left-0 -rotate-3 text-red-600 bg-white px-2 border border-black shadow-[3px_3px_0px_rgba(0,0,0,0.1)]">Sales Design Management</span>
+                    
+                    <!-- ANIMATED TITLE CONTAINER -->
+                    <div class="relative inline-block mt-4 group cursor-crosshair w-full" onmouseenter="triggerExplosion(this)">
+                        <h1 class="font-bold-title text-[3.5rem] sm:text-[5rem] md:text-[7rem] lg:text-[9.5rem] leading-[0.9] tracking-tighter text-black transition-transform duration-100 ease-out hover:scale-105 hover:skew-x-2 relative z-20 break-words">
+                            ALESSANDRO<br>
+                            <span class="text-red-600">FERRARI</span>
+                        </h1>
+                    </div>
+                </div>
+                
+                <!-- Tags -->
+                <div class="mt-6 md:mt-10 flex flex-wrap gap-3 md:gap-4 items-center">
+                    <div class="bg-black text-white px-4 py-1 md:px-6 md:py-2 font-bold-title text-base md:text-xl sticker rotate-2 hover-target">
+                        CLASSE '98
+                    </div>
+                    <div class="bg-red-600 text-white px-4 py-1 md:px-6 md:py-2 font-bold-title text-base md:text-xl sticker -rotate-2 hover-target">
+                        13+ ANNI EXP
+                    </div>
+                    <div class="bg-white border-2 border-black px-4 py-1 md:px-6 md:py-2 font-bold-title text-base md:text-xl sticker rotate-1 hover-target">
+                        BASE: ITALIA
+                    </div>
+                </div>
+
+                <div class="mt-8 md:mt-10 border-l-8 border-red-600 pl-6 md:pl-8">
+                    <h3 class="font-bold-title text-xl md:text-2xl mb-2">PROFESSIONISTA MULTIDISCIPLINARE</h3>
+                    <p class="text-lg md:text-2xl font-medium max-w-3xl leading-relaxed text-gray-800">
+                        Unisco l'esperienza operativa di cantiere a una visione commerciale e artistica moderna. 
+                        La mia forza risiede nel comprendere l'intero ciclo di vita del progetto: 
+                        <strong>dalla posa del primo mattone alla vendita del prodotto finito.</strong>
+                    </p>
+                    <p class="text-base md:text-lg text-gray-600 mt-2 font-medium">Non mi limito a eseguire: osservo, ottimizzo e vendo valore.</p>
+                </div>
+
+                <div class="mt-8 flex flex-wrap gap-4">
+                    <button onclick="navigate('sales')" class="bg-black text-white px-6 py-3 md:px-8 md:py-4 font-bold-title text-lg md:text-xl hover:bg-red-600 transition-colors hover-target flex items-center gap-2 w-full md:w-auto justify-center">
+                        ESPLORA COMPETENZE <i data-lucide="arrow-right"></i>
+                    </button>
+                    <button onclick="navigate('download')" class="bg-white border-2 border-black text-black px-6 py-3 md:px-8 md:py-4 font-bold-title text-lg md:text-xl hover:bg-gray-100 transition-colors hover-target w-full md:w-auto justify-center">
+                        CONTATTI
+                    </button>
+                </div>
+            </div>
+
+            <!-- Visual Block -->
+            <div class="lg:col-span-4 relative flex items-center justify-center animate-scale-in delay-100 order-1 lg:order-2 mb-8 lg:mb-0">
+                <div class="relative w-full max-w-[400px] lg:max-w-full aspect-[3/4] bg-black sticker rotate-3 border-4 border-black overflow-hidden group hover-target mx-auto">
+                    <!-- Updated Image with uploaded file -->
+                    <div class="absolute inset-0 bg-[url('photo_2025-11-26_18-50-33.jpg')] bg-cover bg-center grayscale group-hover:grayscale-0 transition-all duration-500"></div>
+                    
+                    <div class="absolute inset-0 flex flex-col justify-between p-6 z-10">
+                        <div class="text-right">
+                            <i data-lucide="star" class="text-red-600 w-12 h-12 md:w-16 md:h-16 fill-current animate-spin-slow inline-block"></i>
+                        </div>
+                        <div class="bg-white/90 p-4 border-2 border-black">
+                            <h2 class="font-bold-title text-2xl md:text-4xl text-black leading-none">THE<br>PORTFOLIO</h2>
+                            <p class="font-script text-red-600 text-sm md:text-lg mt-1">Interior • Sales • Media</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Marquee Bottom -->
+            <div class="col-span-1 lg:col-span-12 mt-auto bg-red-600 text-white py-3 -mx-4 md:-mx-8 -rotate-1 shadow-lg border-y-4 border-black overflow-hidden order-3">
+                <div class="marquee-container">
+                    <div class="marquee-content font-bold-title text-lg md:text-2xl tracking-widest">
+                        LAVAZZA SPA ★ INTERIOR DESIGN ★ 3D RENDERING ★ SITE MANAGEMENT ★ DRONE PILOT ★ LOGISTICS ★ PROBLEM SOLVING ★ VISUAL MERCHANDISING ★ SALES STRATEGY ★ LAVAZZA SPA ★
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- NEW: COMING SOON - MAGAZINES -->
+    <template id="tpl-magazines">
+        <div class="flex flex-col items-center justify-center min-h-[80vh] animate-slide-up pb-10 text-center px-4">
+            <div class="relative mb-12">
+                <div class="absolute inset-0 tape -rotate-2 transform scale-110 shadow-xl"></div>
+                <div class="relative bg-white border-4 border-black p-6 md:p-8 rotate-2 sticker">
+                    <h2 class="font-bold-title text-4xl md:text-8xl leading-none">TRAVEL<br><span class="text-red-600">MAGAZINES</span></h2>
+                </div>
+            </div>
+            
+            <div class="w-full max-w-2xl mx-auto space-y-6 bg-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_0px_#000] relative">
+                <i data-lucide="book-open" class="w-12 h-12 md:w-16 md:h-16 mx-auto text-red-600 mb-4"></i>
+                <h3 class="font-bold-title text-2xl md:text-3xl">COMING SOON</h3>
+                <p class="text-lg md:text-xl font-medium text-gray-700">
+                    Sto lavorando a una serie di riviste digitali che racconteranno i miei viaggi non solo attraverso le immagini, ma attraverso storie, consigli e itinerari dettagliati.
+                </p>
+                <div class="flex justify-center gap-2 mt-4">
+                    <div class="w-3 h-3 bg-black rounded-full animate-bounce" style="animation-delay: 0s"></div>
+                    <div class="w-3 h-3 bg-red-600 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                    <div class="w-3 h-3 bg-black rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- NEW: COMING SOON - PROJECTS -->
+    <template id="tpl-projects">
+        <div class="flex flex-col items-center justify-center min-h-[80vh] animate-slide-up pb-10 text-center px-4">
+            <div class="flex flex-col md:flex-row gap-4 md:gap-8 items-center mb-12">
+                <h2 class="font-bold-title text-5xl md:text-9xl text-transparent text-stroke">WORK</h2>
+                <div class="bg-black text-white px-4 py-1 md:px-6 md:py-2 font-bold-title text-2xl md:text-3xl rotate-6 sticker border-2 border-red-600">
+                    IN PROGRESS
+                </div>
+                <h2 class="font-bold-title text-5xl md:text-9xl text-transparent text-stroke">FLOW</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl w-full">
+                <div class="bg-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_0px_#D20000] sticker hover-target relative opacity-75">
+                    <div class="absolute top-4 right-4 bg-black text-white px-3 py-1 font-bold text-xs">PAST</div>
+                    <i data-lucide="folder-clock" class="w-10 h-10 md:w-12 md:h-12 text-gray-400 mb-4"></i>
+                    <h3 class="font-bold-title text-xl md:text-2xl mb-2">ARCHIVIO PROGETTI</h3>
+                    <p class="text-gray-500 text-sm md:text-base">Una raccolta completa di tutti i lavori di design e direzione lavori svolti dal 2019 ad oggi.</p>
+                </div>
+
+                <div class="bg-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_0px_#000] sticker hover-target relative opacity-75">
+                    <div class="absolute top-4 right-4 bg-red-600 text-white px-3 py-1 font-bold text-xs">FUTURE</div>
+                    <i data-lucide="rocket" class="w-10 h-10 md:w-12 md:h-12 text-gray-400 mb-4"></i>
+                    <h3 class="font-bold-title text-xl md:text-2xl mb-2">PROSSIMI STEP</h3>
+                    <p class="text-gray-500 text-sm md:text-base">Anteprime esclusive dei nuovi cantieri e delle collaborazioni in fase di avvio.</p>
+                </div>
+            </div>
+            
+            <div class="mt-12">
+                <p class="font-script text-xl md:text-2xl text-red-600 animate-pulse">Pagina in costruzione...</p>
+            </div>
+        </div>
+    </template>
+
+    <!-- NEW: BIO & TRAVELS TEMPLATE -->
+    <template id="tpl-travel">
+        <div class="animate-slide-up pb-10">
+            <div class="grid lg:grid-cols-12 gap-8 mb-16">
+                <!-- BIO SECTION -->
+                <div class="lg:col-span-7 bg-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_0px_#000] sticker -rotate-1">
+                    <h2 class="font-bold-title text-4xl md:text-7xl mb-6">BIO <span class="text-red-600">&</span> PASSIONI</h2>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-4 border-b-2 border-gray-200 pb-4">
+                            <div class="bg-black text-white p-3">
+                                <i data-lucide="user" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs md:text-sm text-gray-500 font-bold uppercase">Nato a</p>
+                                <p class="text-lg md:text-xl font-bold">MANERBIO (BS)</p>
+                            </div>
+                            <div class="ml-auto text-right">
+                                <p class="text-xs md:text-sm text-gray-500 font-bold uppercase">Data</p>
+                                <p class="text-lg md:text-xl font-bold">02/02/1998</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-base md:text-lg font-medium leading-relaxed mb-6">
+                                Fin da bambino coltivo passioni che definiscono chi sono oggi. Il movimento, la scoperta e la cultura sono i pilastri del mio lifestyle.
+                            </p>
+                            
+                            <div class="flex flex-wrap gap-3">
+                                <span class="border-2 border-black px-3 py-1 md:px-4 md:py-2 text-sm md:text-base font-bold-title hover:bg-black hover:text-white transition-colors cursor-default">CALCIO <i data-lucide="trophy" class="inline w-4 h-4 ml-1"></i></span>
+                                <span class="border-2 border-black px-3 py-1 md:px-4 md:py-2 text-sm md:text-base font-bold-title hover:bg-black hover:text-white transition-colors cursor-default">MUSICA <i data-lucide="music" class="inline w-4 h-4 ml-1"></i></span>
+                                <span class="border-2 border-black px-3 py-1 md:px-4 md:py-2 text-sm md:text-base font-bold-title hover:bg-black hover:text-white transition-colors cursor-default">LIBRI <i data-lucide="book-open" class="inline w-4 h-4 ml-1"></i></span>
+                                <span class="border-2 border-black px-3 py-1 md:px-4 md:py-2 text-sm md:text-base font-bold-title hover:bg-black hover:text-white transition-colors cursor-default">VIAGGI <i data-lucide="plane" class="inline w-4 h-4 ml-1"></i></span>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-100 p-4 border-l-4 border-red-600 mt-4">
+                            <h4 class="font-bold mb-2 flex items-center gap-2"><i data-lucide="activity" class="text-red-600"></i> ACTION SPORTS</h4>
+                            <p class="text-sm">Adoro l'adrenalina dello <strong>Sci</strong> in inverno e la calma dello <strong>Snorkeling</strong> in estate. Viaggiare non è solo spostarsi, è esplorare.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INSTAGRAM CARD -->
+                <div class="lg:col-span-5 bg-black text-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_0px_#D20000] sticker rotate-2 flex flex-col justify-center text-center">
+                    <i data-lucide="instagram" class="w-16 h-16 md:w-20 md:h-20 mx-auto mb-4 text-red-600"></i>
+                    <h3 class="font-bold-title text-3xl md:text-4xl mb-2">DIARIO DI VIAGGIO</h3>
+                    <p class="text-gray-300 mb-6 font-medium text-sm md:text-base">
+                        Il mio profilo Instagram è il mio archivio personale. Dove tengo traccia di ogni avventura, ogni cima raggiunta e ogni oceano esplorato.
+                    </p>
+                    <a href="https://instagram.com/ferrarialessandro_" target="_blank" class="inline-block bg-white text-black font-bold-title text-lg md:text-xl px-6 py-3 hover:bg-red-600 hover:text-white transition-colors">
+                        SEGUIMI ORA
+                    </a>
+                </div>
+            </div>
+
+            <!-- TRAVEL GRID SECTION -->
+            <div>
+                <div class="flex items-end justify-between mb-8 border-b-4 border-black pb-4">
+                    <h2 class="font-bold-title text-4xl md:text-8xl">TRAVEL <span class="text-stroke">LOG</span></h2>
+                    <span class="font-script text-red-600 text-sm md:text-xl hidden md:block">Clicca per vedere le foto</span>
+                </div>
+
+                <!-- Grid of Locations -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                    <!-- Location Card Template -->
+                    <div onclick="openGallery('TENERIFE')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="sun" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-lg md:text-2xl tracking-wider text-center">TENERIFE</span>
+                    </div>
+
+                    <div onclick="openGallery('GIAPPONE')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="cherry" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-lg md:text-2xl tracking-wider text-center">GIAPPONE</span>
+                    </div>
+
+                    <div onclick="openGallery('SHARM EL SHEIKH')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="waves" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-sm md:text-xl tracking-wider text-center px-1">SHARM EL SHEIKH</span>
+                    </div>
+
+                    <div onclick="openGallery('TORINO')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="building-2" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-lg md:text-2xl tracking-wider text-center">TORINO</span>
+                    </div>
+
+                    <div onclick="openGallery('ANCONA')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="anchor" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-lg md:text-2xl tracking-wider text-center">ANCONA</span>
+                    </div>
+
+                    <div onclick="openGallery('KRANJSKA GORA')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="snowflake" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-sm md:text-xl tracking-wider text-center px-1">KRANJSKA GORA</span>
+                    </div>
+
+                    <div onclick="openGallery('MADONNA DI CAMPIGLIO')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="mountain-snow" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-sm md:text-xl tracking-wider text-center px-1">MADONNA DI CAMPIGLIO</span>
+                    </div>
+
+                    <div onclick="openGallery('LISBONA')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="map-pin" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-lg md:text-2xl tracking-wider text-center">LISBONA</span>
+                    </div>
+
+                    <div onclick="openGallery('MILANO')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="building" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-lg md:text-2xl tracking-wider text-center">MILANO</span>
+                    </div>
+
+                    <div onclick="openGallery('SARDEGNA')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="fish" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-lg md:text-2xl tracking-wider text-center">SARDEGNA</span>
+                    </div>
+
+                    <div onclick="openGallery('MONTEPULCIANO')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="wine" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-sm md:text-xl tracking-wider text-center px-1">MONTEPULCIANO</span>
+                    </div>
+
+                    <div onclick="openGallery('FIRENZE')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="palette" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-lg md:text-2xl tracking-wider text-center">FIRENZE</span>
+                    </div>
+
+                    <div onclick="openGallery('CHAMONIX')" class="bg-white border-4 border-black aspect-square flex flex-col items-center justify-center gap-2 md:gap-4 hover:bg-black hover:text-white transition-all cursor-pointer group shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
+                        <i data-lucide="mountain" class="w-8 h-8 md:w-12 md:h-12 stroke-1 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold-title text-lg md:text-2xl tracking-wider text-center">CHAMONIX</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 2. SALES & LAVAZZA (DETAILED) -->
+    <template id="tpl-sales">
+        <div class="animate-slide-up pb-10">
+            <h2 class="font-bold-title text-4xl md:text-8xl mb-8 text-black">SALES <span class="text-stroke">&</span> STRATEGY</h2>
+            
+            <!-- Lavazza Main Card -->
+            <div class="bg-white border-4 border-black p-6 md:p-12 shadow-[10px_10px_0px_0px_#D20000] mb-12 relative overflow-hidden sticker hover-target">
+                <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <i data-lucide="coffee" class="w-32 h-32 md:w-64 md:h-64 text-black"></i>
+                </div>
+                
+                <div class="relative z-10 grid md:grid-cols-2 gap-8 md:gap-12">
+                    <div>
+                        <div class="inline-block bg-red-600 text-white font-bold-title px-4 py-1 mb-4 text-base md:text-lg">CURRENT ROLE</div>
+                        <h3 class="font-bold-title text-4xl md:text-6xl mb-6 leading-tight">LAVAZZA SPA <br><span class="text-red-600">NIMS</span></h3>
+                        <p class="text-base md:text-lg font-medium text-gray-700 leading-relaxed mb-6">
+                            Sales & Account Management per uno dei brand italiani più iconici. Focalizzato sullo sviluppo commerciale B2B (Horeca & Vending) e sul mantenimento di standard d'eccellenza.
+                        </p>
+                        <ul class="space-y-4 font-medium border-t-2 border-gray-200 pt-6 text-sm md:text-base">
+                            <li class="flex items-start gap-3">
+                                <i data-lucide="trending-up" class="text-red-600 shrink-0"></i> 
+                                <div>
+                                    <strong>Crescita Fatturato:</strong> Responsabile diretto dell'incremento vendite e margine nell'area assegnata.
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i data-lucide="briefcase" class="text-red-600 shrink-0"></i> 
+                                <div>
+                                    <strong>Strategia B2B:</strong> Massimizzazione penetrazione nei canali chiave.
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i data-lucide="users" class="text-red-600 shrink-0"></i> 
+                                <div>
+                                    <strong>Relazioni Chiave:</strong> Negoziazione con clienti alto profilo e gestione contratti a lungo termine.
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i data-lucide="award" class="text-red-600 shrink-0"></i> 
+                                <div>
+                                    <strong>Risultati Provati:</strong> Raggiungimento costante KPI annuali e trimestrali.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="space-y-8">
+                        <!-- Metodologia -->
+                        <div class="bg-black text-white p-6 md:p-8 border-2 border-red-600 relative">
+                            <h4 class="font-bold-title text-2xl md:text-3xl mb-6 text-red-600">METODOLOGIA DI VENDITA</h4>
+                            <div class="space-y-6">
+                                <div>
+                                    <h5 class="font-bold text-lg md:text-xl mb-1 flex items-center gap-2"><span class="bg-white text-black w-6 h-6 flex items-center justify-center rounded-full text-xs">1</span> PROBING & NEEDS (SPIN)</h5>
+                                    <p class="text-xs md:text-sm text-gray-400">Tecniche avanzate per scoprire i "pain points" latenti e trasformarli in urgenza d'acquisto.</p>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-lg md:text-xl mb-1 flex items-center gap-2"><span class="bg-white text-black w-6 h-6 flex items-center justify-center rounded-full text-xs">2</span> VALUE & ROI PROPOSAL</h5>
+                                    <p class="text-xs md:text-sm text-gray-400">"Questo progetto ti farà risparmiare X sul riscaldamento" o "aumenterà lo scontrino medio". Focus sul beneficio reale.</p>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-lg md:text-xl mb-1 flex items-center gap-2"><span class="bg-white text-black w-6 h-6 flex items-center justify-center rounded-full text-xs">3</span> OBJECTION HANDLING</h5>
+                                    <p class="text-xs md:text-sm text-gray-400">Trasformare le obiezioni (es. prezzo) in punti di forza sfruttando l'autorità tecnica.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mindset -->
+                        <div class="bg-gray-100 p-6 border-l-4 border-red-600">
+                            <h4 class="font-bold-title text-lg md:text-xl mb-2">MINDSET COMMERCIALE</h4>
+                            <p class="italic text-sm md:text-base text-gray-700">"Un venditore che capisce il cantiere e un designer che capisce il fatturato."</p>
+                            <ul class="mt-4 text-xs md:text-sm space-y-2">
+                                <li>• <strong>Analisi Mercato:</strong> Studio del posizionamento e concorrenza.</li>
+                                <li>• <strong>Revenue Maximization:</strong> Attenzione al margine senza sacrificare qualità.</li>
+                                <li>• <strong>Problem Solving:</strong> Soluzioni rapide a imprevisti tecnici.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Freelance / Fashion Section -->
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_0px_#000]">
+                    <h3 class="font-bold-title text-2xl md:text-3xl mb-4">FREELANCE & FASHION</h3>
+                    <p class="mb-4 font-medium text-sm md:text-base">Esperienza nella gestione Retail e Visual Merchandising.</p>
+                    <ul class="space-y-2 text-sm md:text-base">
+                        <li class="flex gap-2"><i data-lucide="shirt" class="text-red-600"></i> <strong>Visual Merchandising:</strong> Allestimenti che massimizzano l'attrattiva.</li>
+                        <li class="flex gap-2"><i data-lucide="shopping-bag" class="text-red-600"></i> <strong>Buying:</strong> Selezione capi basata sui trend.</li>
+                        <li class="flex gap-2"><i data-lucide="heart" class="text-red-600"></i> <strong>Customer Experience:</strong> Creazione di ambienti fidelizzanti.</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-red-600 text-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_0px_#000]">
+                    <h3 class="font-bold-title text-2xl md:text-3xl mb-4">SOFT SKILLS</h3>
+                    <ul class="space-y-4 text-sm md:text-base">
+                        <li>
+                            <strong class="block text-lg md:text-xl">EMPATIA COMMERCIALE</strong>
+                            <span class="opacity-90">Gestione del conflitto, ascolto attivo e costruzione di relazioni solide.</span>
+                        </li>
+                        <li>
+                            <strong class="block text-lg md:text-xl">LEADERSHIP OPERATIVA</strong>
+                            <span class="opacity-90">Guidare con l'esempio. Delegare efficacemente e mantenere il focus sugli obiettivi.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 3. DESIGN & MEDIA (MERGED & DETAILED) -->
+    <template id="tpl-design">
+        <div class="animate-slide-up pb-10">
+            <h2 class="font-bold-title text-4xl md:text-8xl mb-8 text-right">DESIGN <span class="text-red-600">&</span> CREATIVE</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                
+                <!-- Interior Design Block -->
+                <div class="md:col-span-7 bg-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_0px_#000] sticker hover-target flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <i data-lucide="sofa" class="w-6 h-6 md:w-8 md:h-8 text-red-600"></i>
+                            <div>
+                                <h3 class="font-bold-title text-2xl md:text-4xl">INTERIOR DESIGN</h3>
+                                <span class="text-xs md:text-sm font-bold bg-black text-white px-2 py-0.5">ARREDO MOBILI OUTLET (2021-2024)</span>
+                            </div>
+                        </div>
+                        <p class="font-medium text-gray-700 mb-6 text-sm md:text-base">
+                            Ruolo ponte tra visione creativa e fattibilità tecnica. Trasformo spazi vendendo progetti e soluzioni, non semplici prodotti.
+                        </p>
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-gray-100 p-4 border-l-4 border-red-600">
+                                <h4 class="font-bold mb-1 text-sm md:text-base">Progettazione Tecnica</h4>
+                                <p class="text-xs">CAD, Rendering 3D e planimetrie esecutive.</p>
+                            </div>
+                            <div class="bg-gray-100 p-4 border-l-4 border-red-600">
+                                <h4 class="font-bold mb-1 text-sm md:text-base">Vendita Consultiva</h4>
+                                <p class="text-xs">Empatia per identificare esigenze e proporre su misura.</p>
+                            </div>
+                            <div class="bg-gray-100 p-4 border-l-4 border-red-600">
+                                <h4 class="font-bold mb-1 text-sm md:text-base">Gestione Ordini</h4>
+                                <p class="text-xs">Coordinamento logistico tra cliente, fornitori e posatori.</p>
+                            </div>
+                            <div class="bg-gray-100 p-4 border-l-4 border-red-600">
+                                <h4 class="font-bold mb-1 text-sm md:text-base">Upselling Creativo</h4>
+                                <p class="text-xs">Massimizzazione valore tramite materiali premium.</p>
+                            </div>
+                        </div>
+
+                        <!-- CASE STUDY -->
+                        <div class="border-t-2 border-black pt-4">
+                            <h4 class="font-bold-title text-lg md:text-xl text-red-600 mb-2">CASE STUDY: RISTRUTTURAZIONE CHIAVI IN MANO</h4>
+                            <ul class="text-xs md:text-sm space-y-1">
+                                <li><strong>• Ottimizzazione:</strong> Riprogettazione spazi, +20% luminosità e valore percepito.</li>
+                                <li><strong>• Gestione Subcontractors:</strong> Interfaccia diretta con idraulici/elettricisti.</li>
+                                <li><strong>• Tempi:</strong> Consegna con 15% di anticipo sulla media.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drone & Photo Block -->
+                <div class="md:col-span-5 bg-black text-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_0px_#D20000] sticker hover-target">
+                    <div class="flex items-center gap-3 mb-6">
+                        <i data-lucide="camera" class="w-6 h-6 md:w-8 md:h-8 text-red-600"></i>
+                        <h3 class="font-bold-title text-2xl md:text-4xl text-white">MEDIA & DRONE</h3>
+                    </div>
+                    
+                    <p class="mb-6 text-gray-300 text-sm md:text-base">
+                        Coltivo passioni che si traducono in un occhio critico e capacità di comunicazione visiva di alto livello.
+                    </p>
+
+                    <ul class="space-y-6">
+                        <li class="relative pl-6 border-l-2 border-red-600">
+                            <h4 class="font-bold-title text-lg md:text-xl text-red-600">VIDEO CINEMATICO</h4>
+                            <p class="text-xs md:text-sm text-gray-300 mt-1">Realizzazione contenuti con droni e camere professionali. Ideale per marketing immobiliare e aziendale.</p>
+                        </li>
+                        <li class="relative pl-6 border-l-2 border-red-600">
+                            <h4 class="font-bold-title text-lg md:text-xl text-red-600">POST-PRODUZIONE</h4>
+                            <p class="text-xs md:text-sm text-gray-300 mt-1">Editing avanzato (Premiere Pro, CapCut) e fotoritocco.</p>
+                        </li>
+                        <li class="relative pl-6 border-l-2 border-red-600">
+                            <h4 class="font-bold-title text-lg md:text-xl text-red-600">COMPOSIZIONE & STORYTELLING</h4>
+                            <p class="text-xs md:text-sm text-gray-300 mt-1">Regole visive per rendere un ambiente più desiderabile. Applicabile al Visual Merchandising.</p>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </template>
+
+    <!-- 4. CONSTRUCTION & LOGISTICS -->
+    <template id="tpl-construction">
+        <div class="animate-slide-up pb-10">
+            <h2 class="font-bold-title text-4xl md:text-8xl mb-8">CANTIERI <span class="text-transparent text-stroke">&</span> LOGISTICA</h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Big Experience Block -->
+                <div class="lg:col-span-2 bg-white border-4 border-black p-6 md:p-8 shadow-[10px_10px_0px_0px_#000] sticker hover-target">
+                    <div class="flex items-start justify-between mb-6">
+                        <div>
+                            <h3 class="font-bold-title text-3xl md:text-5xl">13+ ANNI <br><span class="text-red-600">OPERATIVI</span></h3>
+                            <span class="font-bold text-xs md:text-sm bg-gray-200 px-2">DAL 2012</span>
+                        </div>
+                        <div class="bg-black text-white p-3 rotate-3">
+                            <i data-lucide="hard-hat" class="w-6 h-6 md:w-8 md:h-8"></i>
+                        </div>
+                    </div>
+                    <p class="text-lg md:text-xl font-medium mb-8">
+                        Il mio vantaggio competitivo nasce qui. A 14 anni ho iniziato a conoscere la costruzione dal basso. 
+                        Conosco ogni fase: dalla posa alla finitura.
+                    </p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <h4 class="font-bold-title text-lg md:text-xl border-b-2 border-black pb-2">COMPETENZE CANTIERE</h4>
+                            <div class="flex items-start gap-3">
+                                <i data-lucide="hammer" class="text-red-600 mt-1 w-5 h-5"></i>
+                                <p class="text-sm text-gray-600"><strong>Pratica:</strong> Conoscenza operativa impianti, muratura, finiture.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i data-lucide="file-check" class="text-red-600 mt-1 w-5 h-5"></i>
+                                <p class="text-sm text-gray-600"><strong>Verifica Progetti:</strong> Correzione in funzione della reale esecuzione in loco.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i data-lucide="zap" class="text-red-600 mt-1 w-5 h-5"></i>
+                                <p class="text-sm text-gray-600"><strong>Risoluzione:</strong> Decisioni rapide per mantenere budget e tempi.</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h4 class="font-bold-title text-lg md:text-xl border-b-2 border-black pb-2">MATERIALI & SOLUZIONI</h4>
+                            <div class="flex items-start gap-3">
+                                <i data-lucide="layers" class="text-red-600 mt-1 w-5 h-5"></i>
+                                <p class="text-sm text-gray-600"><strong>Strutturale:</strong> Carichi, normative, pareti portanti.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i data-lucide="thermometer" class="text-red-600 mt-1 w-5 h-5"></i>
+                                <p class="text-sm text-gray-600"><strong>Isolamento:</strong> Cappotti termici, acustica, serramenti efficienti.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i data-lucide="palette" class="text-red-600 mt-1 w-5 h-5"></i>
+                                <p class="text-sm text-gray-600"><strong>Finiture:</strong> Guida selezione resine, ceramiche, parquet, pietra.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logistics & Hard Skills Block -->
+                <div class="flex flex-col gap-6">
+                    <div class="bg-black text-white border-4 border-black p-6 md:p-8 shadow-[10px_10px_0px_0px_#D20000] sticker hover-target relative overflow-hidden flex-1">
+                        <i data-lucide="truck" class="w-24 h-24 md:w-32 md:h-32 text-gray-800 absolute -bottom-5 -right-5 opacity-50"></i>
+                        <h3 class="font-bold-title text-2xl md:text-3xl mb-4 relative z-10 text-white">LOGISTICA</h3>
+                        <div class="space-y-4 relative z-10">
+                            <div class="border-l-4 border-red-600 pl-4">
+                                <h4 class="font-bold text-red-600 text-sm">FILIERA PRODUTTIVA</h4>
+                                <p class="text-xs text-gray-300">Gestione colli di bottiglia e tempistiche fornitori.</p>
+                            </div>
+                            <div class="border-l-4 border-red-600 pl-4">
+                                <h4 class="font-bold text-red-600 text-sm">INVENTORY MGMT</h4>
+                                <p class="text-xs text-gray-300">Ottimizzazione magazzino, costi minimi.</p>
+                            </div>
+                            <div class="border-l-4 border-red-600 pl-4">
+                                <h4 class="font-bold text-red-600 text-sm">DEADLINE</h4>
+                                <p class="text-xs text-gray-300">Just-in-time delivery per installazioni.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_0px_#000]">
+                        <h4 class="font-bold-title text-xl mb-3">HARD SKILLS</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-gray-100 px-2 py-1 text-xs font-bold border border-black">CAD</span>
+                            <span class="bg-gray-100 px-2 py-1 text-xs font-bold border border-black">RENDERING 3D</span>
+                            <span class="bg-gray-100 px-2 py-1 text-xs font-bold border border-black">RILIEVO MISURE</span>
+                            <span class="bg-gray-100 px-2 py-1 text-xs font-bold border border-black">CRM</span>
+                            <span class="bg-gray-100 px-2 py-1 text-xs font-bold border border-black">BUDGETING</span>
+                            <span class="bg-gray-100 px-2 py-1 text-xs font-bold border border-black">OFFICE SUITE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Consulenza Esterna Banner -->
+            <div class="mt-8 bg-red-600 text-white p-4 md:p-6 border-4 border-black text-center">
+                <h3 class="font-bold-title text-xl md:text-2xl mb-2">PARTITA IVA & CONSULENZA ESTERNA</h3>
+                <p class="max-w-4xl mx-auto text-sm md:text-base">
+                    Supporto aziende edili/immobiliari come consulente esterno (Design, Media & Marketing). 
+                    Gestione completa del ciclo di vita del progetto freelance, dal preventivo all'incasso.
+                </p>
+            </div>
+        </div>
+    </template>
+
+    <!-- 5. VIDEO INTRO -->
+    <template id="tpl-video">
+        <div class="flex flex-col items-center justify-center min-h-[80vh] animate-slide-up pb-10">
+            <div class="text-center mb-8 relative">
+                <h2 class="font-bold-title text-5xl md:text-9xl text-black relative z-10">VIDEO <span class="text-stroke">INTRO</span></h2>
+                <span class="font-script text-red-600 text-xl md:text-3xl absolute -bottom-4 right-0 -rotate-6 bg-white px-2 border border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">Guarda ora!</span>
+            </div>
+
+            <div class="w-full max-w-5xl aspect-video bg-black border-4 border-black shadow-[15px_15px_0px_0px_#D20000] relative sticker hover-target">
+                <!-- VIDEO PLAYER -->
+                <video controls class="w-full h-full object-cover">
+                    <!-- HERE IS THE SOURCE LINKING TO YOUR FILE -->
+                    <source src="video_intro.mp4.mp4" type="video/mp4">
+                    Il tuo browser non supporta il tag video.
+                </video>
+                
+                <!-- Fallback text if video fails to load or hasn't been added yet -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none bg-black/10">
+                    <p class="text-white font-bold-title text-xl md:text-2xl opacity-0">VIDEO LOADING</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 6. DOWNLOAD PDF & CONTACTS -->
+    <template id="tpl-download">
+        <div class="min-h-[80vh] flex flex-col items-center justify-center gap-12 animate-slide-up pb-10 max-w-6xl mx-auto">
+            
+            <div class="grid lg:grid-cols-2 gap-12 w-full">
+                <!-- Download Side -->
+                <div class="flex flex-col items-center lg:items-start text-center lg:text-left space-y-6">
+                    <h2 class="font-bold-title text-5xl md:text-8xl leading-none">
+                        SCARICA<br>
+                        <span class="text-red-600">IL PDF</span>
+                    </h2>
+                    <p class="text-lg md:text-xl font-medium max-w-md">
+                        Ottieni il portfolio completo con tutti i dettagli tecnici, i case studies approfonditi e le referenze.
+                    </p>
+                    
+                    <!-- PDF DOWNLOAD LINK -->
+                    <a href="portfolio_alessandro_ferrari.pdf.pdf" download class="inline-block relative group hover-target w-full max-w-sm">
+                        <div class="absolute inset-0 bg-black translate-x-2 translate-y-2 transition-transform group-hover:translate-x-4 group-hover:translate-y-4"></div>
+                        <button class="relative w-full bg-red-600 text-white font-bold-title text-xl md:text-2xl px-6 py-4 md:px-8 md:py-6 border-2 border-black hover:-translate-y-1 transition-transform flex items-center justify-center gap-4 cursor-pointer">
+                            DOWNLOAD NOW <i data-lucide="download" class="w-5 h-5 md:w-6 md:h-6"></i>
+                        </button>
+                    </a>
+                </div>
+
+                <!-- Contacts Side -->
+                <div class="bg-white border-4 border-black p-6 md:p-8 shadow-[15px_15px_0px_0px_#D20000] sticker rotate-1 flex flex-col justify-center">
+                    <h3 class="font-bold-title text-3xl md:text-4xl mb-8 border-b-4 border-black pb-4">CONTATTI</h3>
+                    
+                    <ul class="space-y-6 text-lg md:text-xl font-medium">
+                        <li class="flex items-center gap-4 group hover-target cursor-pointer">
+                            <div class="bg-black text-white p-3 group-hover:bg-red-600 transition-colors">
+                                <i data-lucide="instagram" class="w-5 h-5 md:w-6 md:h-6"></i>
+                            </div>
+                            <span>ferrarialessandro_</span>
+                        </li>
+                        <li class="flex items-center gap-4 group hover-target cursor-pointer">
+                            <div class="bg-black text-white p-3 group-hover:bg-red-600 transition-colors">
+                                <i data-lucide="mail" class="w-5 h-5 md:w-6 md:h-6"></i>
+                            </div>
+                            <span class="break-all text-base md:text-xl">ardesign.italy@gmail.com</span>
+                        </li>
+                        <li class="flex items-center gap-4 group hover-target cursor-pointer">
+                            <div class="bg-black text-white p-3 group-hover:bg-red-600 transition-colors">
+                                <i data-lucide="phone" class="w-5 h-5 md:w-6 md:h-6"></i>
+                            </div>
+                            <span>+39 334 8573587</span>
+                        </li>
+                        <li class="flex items-center gap-4">
+                            <div class="bg-gray-200 text-black p-3">
+                                <i data-lucide="map-pin" class="w-5 h-5 md:w-6 md:h-6"></i>
+                            </div>
+                            <span>Disponibile per trasferte EU</span>
+                        </li>
+                    </ul>
+
+                    <div class="mt-8 pt-6 border-t-2 border-dashed border-gray-300">
+                        <h4 class="font-bold-title text-base md:text-lg mb-2">LINGUE</h4>
+                        <div class="flex flex-wrap gap-2 text-xs md:text-sm font-bold">
+                            <span class="bg-gray-100 px-2 py-1">ITALIANO (NATIVO)</span>
+                            <span class="bg-gray-100 px-2 py-1">INGLESE (B2/WORKING)</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">Network: UK, Germania, Olanda, Spagna.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        // --- DATA ---
+        const routes = {
+            'home': { tpl: 'tpl-home', audioId: 'audio-home' },
+            'video': { tpl: 'tpl-video', audioId: 'audio-video' },
+            'download': { tpl: 'tpl-download', audioId: null },
+            'sales': { tpl: 'tpl-sales', audioId: null },
+            'design': { tpl: 'tpl-design', audioId: null },
+            'construction': { tpl: 'tpl-construction', audioId: null },
+            'travel': { tpl: 'tpl-travel', audioId: 'audio-travel' },
+            'magazines': { tpl: 'tpl-magazines', audioId: null },
+            'projects': { tpl: 'tpl-projects', audioId: null }
+        };
+
+        const app = document.getElementById('app');
+        const loader = document.getElementById('loader');
+        const menuOverlay = document.getElementById('menu-overlay');
+        const galleryModal = document.getElementById('gallery-modal');
+        
+        // AUDIO STATE
+        let currentAudio = null;
+        let masterVolume = 0.3; // Start volume
+
+        // DEVICE TOGGLE
+        function toggleDeviceView() {
+            document.body.classList.toggle('mobile-view');
+            // Force re-layout/scroll triggers if necessary
+            if(window.ScrollTrigger) ScrollTrigger.refresh();
+        }
+
+        // AUDIO LOGIC
+        function updateVolume(vol) {
+            masterVolume = parseFloat(vol);
+            if(currentAudio) {
+                currentAudio.volume = masterVolume;
+            }
+            
+            // Sync sliders
+            const desktopSlider = document.getElementById('volume-slider');
+            const mobileSlider = document.getElementById('volume-slider-mobile');
+            
+            if(desktopSlider) desktopSlider.value = masterVolume;
+            if(mobileSlider) mobileSlider.value = masterVolume;
+        }
+
+        function manageAudio(routeId) {
+            const route = routes[routeId];
+            const targetAudioId = route.audioId;
+            const targetAudio = targetAudioId ? document.getElementById(targetAudioId) : null;
+
+            // If same audio, do nothing
+            if (currentAudio === targetAudio && targetAudio && !targetAudio.paused) return;
+
+            // Fade Out Current
+            if (currentAudio && !currentAudio.paused) {
+                const oldAudio = currentAudio; // Capture ref
+                gsap.to(oldAudio, {
+                    volume: 0,
+                    duration: 1,
+                    onComplete: () => {
+                        oldAudio.pause();
+                        oldAudio.currentTime = 0;
+                    }
+                });
+            }
+
+            // Fade In New
+            if (targetAudio) {
+                currentAudio = targetAudio;
+                targetAudio.volume = 0;
+                const playPromise = targetAudio.play();
+                
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        gsap.to(targetAudio, {
+                            volume: masterVolume,
+                            duration: 1
+                        });
+                    }).catch(error => {
+                        console.log("Autoplay prevented:", error);
+                    });
+                }
+            } else {
+                currentAudio = null;
+            }
+        }
+
+        // Volume Slider Listener (Desktop)
+        const volSlider = document.getElementById('volume-slider');
+        if(volSlider) {
+            volSlider.addEventListener('input', (e) => {
+                updateVolume(e.target.value);
+            });
+        }
+        
+        // Mobile Volume Slider Listener (delegated)
+        document.addEventListener('input', (e) => {
+            if(e.target.id === 'volume-slider-mobile') {
+                updateVolume(e.target.value);
+            }
+        });
+
+        // --- NAVIGATION LOGIC ---
+        function navTo(pageId) {
+            if(!menuOverlay.classList.contains('translate-y-full')) {
+                toggleMenu();
+            }
+            navigate(pageId);
+        }
+
+        function toggleMenu() {
+            menuOverlay.classList.toggle('translate-y-full');
+        }
+
+        function navigate(pageId) {
+            const route = routes[pageId];
+            if (!route) {
+                console.warn("Route not found:", pageId);
+                return;
+            }
+
+            // Audio Transition
+            manageAudio(pageId);
+
+            // Handle scroll for both main window and device simulation wrapper
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            const deviceWrapper = document.getElementById('device-wrapper');
+            if(deviceWrapper) deviceWrapper.scrollTop = 0;
+
+            // GSAP Transition Out
+            gsap.to(app, { opacity: 0, duration: 0.2, onComplete: () => {
+                // Clear content
+                app.innerHTML = '';
+                
+                // Inject new template
+                const template = document.getElementById(route.tpl);
+                if (template) {
+                    const clone = template.content.cloneNode(true);
+                    app.appendChild(clone);
+                }
+                
+                // Re-initialize Icons
+                lucide.createIcons();
+
+                // GSAP Transition In
+                gsap.to(app, { opacity: 1, duration: 0.4 });
+                
+                // Content Animations
+                const elements = document.querySelectorAll(".animate-slide-up");
+                if(elements.length > 0) {
+                     gsap.from(elements, {
+                        y: 50, opacity: 0, duration: 0.6, ease: "power2.out", stagger: 0.1, clearProps: "all"
+                    });
+                }
+                
+                const stickers = document.querySelectorAll(".sticker");
+                if(stickers.length > 0) {
+                    gsap.from(stickers, {
+                        scale: 0.9, opacity: 0, duration: 0.5, delay: 0.2, ease: "back.out(1.5)", clearProps: "all"
+                    });
+                }
+            }});
+        }
+
+        // --- GALLERY MODAL LOGIC ---
+        function openGallery(locationName) {
+            const titleEl = document.getElementById('gallery-title');
+            const locEl = document.getElementById('gallery-location');
+            if(titleEl) titleEl.innerText = locationName;
+            if(locEl) locEl.innerText = locationName;
+            if(galleryModal) galleryModal.classList.remove('hidden');
+        }
+
+        function closeGallery() {
+            if(galleryModal) galleryModal.classList.add('hidden');
+        }
+
+        // --- EXPLOSION EFFECT ---
+        function triggerExplosion(element) {
+            const rect = element.getBoundingClientRect();
+            
+            // Calculate center based on view mode
+            let centerX, centerY;
+            
+            if(document.body.classList.contains('mobile-view')) {
+                // In simulation mode, calculate relative to the wrapper's scroll position
+                const wrapper = document.getElementById('device-wrapper');
+                centerX = rect.left + rect.width / 2; // Fixed position relative to viewport is fine for particles in body
+                centerY = rect.top + rect.height / 2;
+            } else {
+                // Normal desktop mode
+                centerX = rect.left + rect.width / 2 + window.scrollX;
+                centerY = rect.top + rect.height / 2 + window.scrollY;
+            }
+            
+            const colors = ['#000000', '#D20000'];
+            const icons = ['star', 'zap', 'circle', 'triangle']; 
+
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const iconName = icons[Math.floor(Math.random() * icons.length)];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                particle.innerHTML = `<i data-lucide="${iconName}" style="color: ${color}; width: 100%; height: 100%;"></i>`;
+                
+                document.body.appendChild(particle);
+                lucide.createIcons({ root: particle });
+
+                // Randomize direction
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 60 + Math.random() * 100;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+
+                // Initial Pos
+                gsap.set(particle, { x: centerX, y: centerY, scale: 0, opacity: 1 });
+
+                // Animate
+                gsap.to(particle, {
+                    x: centerX + tx,
+                    y: centerY + ty,
+                    scale: Math.random() * 2,
+                    rotation: Math.random() * 360,
+                    opacity: 0,
+                    duration: 0.5 + Math.random() * 0.5,
+                    ease: "power2.out",
+                    onComplete: () => particle.remove()
+                });
+            }
+        }
+
+        // --- CURSOR ---
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            // Only move custom cursor if visible
+            if(document.body.classList.contains('mobile-view')) return;
+
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            gsap.to(cursorOutline, { x: posX, y: posY, duration: 0.15, ease: "power2.out" });
+        });
+
+        // Hover Effect
+        document.addEventListener('mouseover', (e) => {
+            if(e.target.closest('.hover-target, button, a, .cursor-pointer, input[type=range]')) {
+                document.body.classList.add('hovering');
+            }
+        });
+        document.addEventListener('mouseout', (e) => {
+            if(e.target.closest('.hover-target, button, a, .cursor-pointer, input[type=range]')) {
+                document.body.classList.remove('hovering');
+            }
+        });
+
+        // --- INIT ---
+        window.onload = () => {
+            setTimeout(() => {
+                gsap.to(loader, { opacity: 0, duration: 0.5, onComplete: () => {
+                    loader.style.display = 'none';
+                    navigate('home');
+                    
+                    // Global interaction unlock for audio
+                    const unlockAudio = () => {
+                        const homeAudio = document.getElementById('audio-home');
+                        if(homeAudio.paused && routes['home'].audioId) {
+                            manageAudio('home');
+                        }
+                        document.removeEventListener('click', unlockAudio);
+                    };
+                    document.addEventListener('click', unlockAudio);
+                }});
+            }, 800);
+        };
+    </script>
+</body>
+</html>
